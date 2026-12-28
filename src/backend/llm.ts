@@ -114,14 +114,27 @@ function createOpenAICompatibleClient(cfg: {
         return { role: m.role, content: m.content };
       });
 
-      const formattedTools = tools.map((t) => ({
-        type: "function",
-        function: {
-          name: t.name,
-          description: t.description,
-          parameters: t.parameters,
-        },
-      }));
+      const formattedTools = tools.map((t) => {
+        const requiredSet = new Set(t.parameters.required);
+        const properties: Record<string, { type: string | string[]; description: string }> = {};
+        for (const [key, spec] of Object.entries(t.parameters.properties)) {
+          // OpenAI/Groq strict validators often emit `null` for unknown optional args
+          properties[key] = requiredSet.has(key)
+            ? spec
+            : { ...spec, type: [spec.type, "null"] };
+        }
+        return {
+          type: "function",
+          function: {
+            name: t.name,
+            description: t.description,
+            parameters: {
+              ...t.parameters,
+              properties,
+            },
+          },
+        };
+      });
 
       const requestBody = JSON.stringify({
         model: cfg.model,

@@ -114,6 +114,13 @@ export interface ToolContext {
   webhookOptions?: Parameters<typeof sendSignedWebhook>[2];
 }
 
+function cleanOptionalString(val: unknown): string | undefined {
+  if (val === null || val === undefined) return undefined;
+  const s = String(val).trim();
+  if (!s || s.toLowerCase() === "null") return undefined;
+  return s;
+}
+
 export async function executeBookSiteVisit(
   args: Record<string, unknown>,
   ctx: ToolContext
@@ -123,7 +130,7 @@ export async function executeBookSiteVisit(
   const rawProject = String(args.project ?? "").trim();
   const rawDate = String(args.date ?? "").trim();
   const rawTime = String(args.time ?? "").trim();
-  const notes = args.notes ? String(args.notes).trim() : undefined;
+  const notes = cleanOptionalString(args.notes);
 
   if (!name || !phone || !rawProject || !rawDate || !rawTime) {
     return {
@@ -207,14 +214,10 @@ export async function executeSaveLead(
 ): Promise<ToolExecutionResult> {
   const name = String(args.name ?? "").trim();
   const phone = String(args.phone ?? "").trim();
-  const budget = args.budget ? String(args.budget).trim() : undefined;
-  const preferredLocation = args.preferredLocation
-    ? String(args.preferredLocation).trim()
-    : undefined;
-  const buyingTimeline = args.buyingTimeline
-    ? String(args.buyingTimeline).trim()
-    : undefined;
-  const rawProject = args.project ? String(args.project).trim() : undefined;
+  const budget = cleanOptionalString(args.budget);
+  const preferredLocation = cleanOptionalString(args.preferredLocation);
+  const buyingTimeline = cleanOptionalString(args.buyingTimeline);
+  const rawProject = cleanOptionalString(args.project);
   const project = rawProject ? normalizeProjectName(rawProject) ?? rawProject : undefined;
 
   if (!name || !phone) {
@@ -280,8 +283,8 @@ export async function executeHandoverToHuman(
   ctx: ToolContext
 ): Promise<ToolExecutionResult> {
   const reason = String(args.reason ?? "Customer requested a human advisor.").trim();
-  const customerName = args.customerName ? String(args.customerName).trim() : undefined;
-  const customerPhone = args.customerPhone ? String(args.customerPhone).trim() : undefined;
+  const customerName = cleanOptionalString(args.customerName);
+  const customerPhone = cleanOptionalString(args.customerPhone);
 
   const handover: Handover = {
     id: `hnd_${crypto.randomUUID().slice(0, 8)}`,
