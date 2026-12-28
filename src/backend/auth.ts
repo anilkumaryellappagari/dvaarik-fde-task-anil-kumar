@@ -2,6 +2,7 @@ import crypto from "crypto";
 import type { NextRequest } from "next/server";
 
 export const ADMIN_COOKIE_NAME = "sunrise_admin_session";
+export const ADMIN_OAUTH_STATE_COOKIE = "sunrise_google_oauth_state";
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
 function getAdminConfig() {
@@ -76,7 +77,63 @@ export function verifyAdminSessionToken(
   }
 }
 
-export function isAdminRequestAuthenticated(req: NextRequest): boolean {
+export function getAdminSession(req: NextRequest): { valid: boolean; username?: string } {
   const token = req.cookies.get(ADMIN_COOKIE_NAME)?.value;
-  return verifyAdminSessionToken(token).valid;
+  return verifyAdminSessionToken(token);
+}
+
+export function isAdminRequestAuthenticated(req: NextRequest): boolean {
+  return getAdminSession(req).valid;
+}
+
+export function getGoogleOAuthConfig(origin?: string) {
+  const clientId = (process.env.GOOGLE_CLIENT_ID ?? "").trim();
+  const clientSecret = (process.env.GOOGLE_CLIENT_SECRET ?? "").trim();
+  const redirectUri =
+    (process.env.GOOGLE_REDIRECT_URI ?? "").trim() ||
+    (origin ? `${origin}/api/admin/google/callback` : "");
+  return { clientId, clientSecret, redirectUri };
+}
+
+export function isGoogleOAuthConfigured(): boolean {
+  const { clientId, clientSecret } = getGoogleOAuthConfig();
+  return Boolean(clientId && clientSecret);
+}
+
+export function getAllowedAdminEmails(): string[] {
+  return (process.env.ADMIN_ALLOWED_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+export function isAllowedAdminEmail(
+  email: string,
+  allowedListOverride?: string[]
+): boolean {
+  const normalized = email.trim().toLowerCase();
+  if (!normalized) return false;
+  const allowList = allowedListOverride ?? getAllowedAdminEmails();
+  if (allowList.length === 0) return false;
+  return allowList.includes(normalized);
+}
+
+export function safeCompareStrings(a: string, b: string): boolean {
+  return safeEqual(a, b);
+}
+
+export function buildGoogleAuthUrl(options: {
+  clientId: string;
+  redirectUri: string;
+  state: string;
+}): string {
+  const params = new URLSearchParams({
+    client_id: options.clientId,
+    redirect_uri: options.redirectUri,
+    response_type: "code",
+    scope: "openid email profile",
+    state: options.state,
+    prompt: "select_account",
+  });
+  return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
 }

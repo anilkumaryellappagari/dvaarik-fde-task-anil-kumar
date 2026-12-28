@@ -21,6 +21,7 @@ import { getScoreBadgeClass } from "@/frontend/lib/ui-helpers";
 import type { Handover, Lead, SiteVisit, WebhookLog } from "@/shared/types";
 
 interface AdminData {
+  adminUser?: string;
   storageMode: string;
   llmProvider: string;
   counts: {
@@ -48,6 +49,7 @@ export function AdminView() {
   const [showPassword, setShowPassword] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [googleEnabled, setGoogleEnabled] = useState(false);
 
   // Inbound ad lead simulator form
   const [form, setForm] = useState({
@@ -65,6 +67,8 @@ export function AdminView() {
     try {
       const res = await fetch("/api/admin", { cache: "no-store" });
       if (res.status === 401) {
+        const body = (await res.json().catch(() => ({}))) as { googleEnabled?: boolean };
+        setGoogleEnabled(Boolean(body.googleEnabled));
         setNeedsAuth(true);
         setData(null);
         return;
@@ -81,6 +85,13 @@ export function AdminView() {
   }, []);
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const errParam = new URLSearchParams(window.location.search).get("authError");
+      if (errParam) {
+        setAuthError(errParam);
+        window.history.replaceState({}, "", "/admin");
+      }
+    }
     void loadData();
   }, [loadData]);
 
@@ -219,10 +230,53 @@ export function AdminView() {
                 {authLoading ? "Signing in..." : "Sign In to Dashboard"}
               </button>
 
+              <div className="relative py-1">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-slate-200" />
+                </div>
+                <div className="relative flex justify-center text-[11px] uppercase tracking-wider text-slate-400">
+                  <span className="bg-white px-2.5">or</span>
+                </div>
+              </div>
+
+              <a
+                href="/api/admin/google/start"
+                className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
+              >
+                <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="#4285F4"
+                    d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.27 14.29A7.12 7.12 0 0 1 4.9 12c0-.8.14-1.57.37-2.29V6.62H1.29A11.99 11.99 0 0 0 0 12c0 1.94.46 3.77 1.29 5.38l3.98-3.09z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+                  />
+                </svg>
+                <span>Continue with Google</span>
+              </a>
+
               <p className="rounded-xl border border-slate-200/70 bg-slate-50 px-3 py-2 text-center text-[11px] text-slate-500">
-                Credentials are configured via <code className="font-mono">ADMIN_USERNAME</code>{" "}
-                &amp; <code className="font-mono">ADMIN_PASSWORD</code> in{" "}
-                <code className="font-mono">.env.local</code>.
+                {googleEnabled ? (
+                  <>Only Gmail addresses listed in <code className="font-mono">ADMIN_ALLOWED_EMAILS</code> can sign in.</>
+                ) : (
+                  <>
+                    Password login uses <code className="font-mono">ADMIN_USERNAME</code> /{" "}
+                    <code className="font-mono">ADMIN_PASSWORD</code>. To enable Google login, add{" "}
+                    <code className="font-mono">GOOGLE_CLIENT_ID</code>,{" "}
+                    <code className="font-mono">GOOGLE_CLIENT_SECRET</code> &amp;{" "}
+                    <code className="font-mono">ADMIN_ALLOWED_EMAILS</code> to{" "}
+                    <code className="font-mono">.env.local</code>.
+                  </>
+                )}
               </p>
             </form>
           </div>
@@ -247,6 +301,11 @@ export function AdminView() {
           <div className="flex flex-wrap items-center gap-2">
             {data && (
               <>
+                {data.adminUser && (
+                  <span className="rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-medium text-teal-800">
+                    Signed in: <strong>{data.adminUser}</strong>
+                  </span>
+                )}
                 <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600">
                   DB: <strong className="text-slate-900">{data.storageMode}</strong>
                 </span>

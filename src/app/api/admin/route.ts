@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminRequestAuthenticated } from "@/backend/auth";
+import { getAdminSession, isGoogleOAuthConfigured } from "@/backend/auth";
 import {
   getStorageMode,
   listHandovers,
@@ -12,9 +12,13 @@ import { resolveLLMProvider } from "@/backend/llm";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
-  if (!isAdminRequestAuthenticated(req)) {
+  const session = getAdminSession(req);
+  if (!session.valid) {
     return NextResponse.json(
-      { error: "Unauthorized — please sign in as admin." },
+      {
+        error: "Unauthorized — please sign in as admin.",
+        googleEnabled: isGoogleOAuthConfigured(),
+      },
       { status: 401 }
     );
   }
@@ -28,6 +32,7 @@ export async function GET(req: NextRequest) {
     ]);
 
     return NextResponse.json({
+      adminUser: session.username,
       storageMode: getStorageMode(),
       llmProvider: resolveLLMProvider(),
       counts: {
