@@ -1,0 +1,146 @@
+{
+  "company": {
+    "name": "Sunrise Homes",
+    "tagline": "Modern Gated Living Across Hyderabad",
+    "city": "Hyderabad, Telangana",
+    "headOffice": "Plot 42, Jubilee Enclave, Hitech City Road, Hyderabad 500081",
+    "phone": "+91 40 4890 1234",
+    "email": "hello@sunrisehomes-hyd.example",
+    "siteVisitHours": "10:00 AM to 6:00 PM IST, Monday to Saturday (Closed on Sundays)",
+    "website": "https://sunrisehomes-hyd.example",
+    "about": "Sunrise Homes is a fictional Hyderabad-based residential real estate developer with 12 years of delivery experience and 3 active RERA-registered projects across West and North Hyderabad."
+  },
+  "projects": [
+    {
+      "id": "sunrise-meadow",
+      "name": "Sunrise Meadow",
+      "location": "Tellapur, West Hyderabad",
+      "landmark": "10 minutes from Financial District & Outer Ring Road (ORR) Exit 2",
+      "status": "Under Construction",
+      "possession": "December 2027",
+      "reraId": "TS-RERA-FICT-2024-00101",
+      "towers": "4 Towers · 18 Floors · 480 Flats",
+      "accent": "#0f766e",
+      "configurations": [
+        {
+          "type": "2 BHK",
+          "sizeSqFt": "1,280 – 1,390 sq. ft.",
+          "priceRange": "₹78 Lakh – ₹86 Lakh (all-inclusive estimate)"
+        },
+        {
+          "type": "3 BHK",
+          "sizeSqFt": "1,650 – 1,890 sq. ft.",
+          "priceRange": "₹1.02 Crore – ₹1.18 Crore (all-inclusive estimate)"
+        }
+      ],
+      "amenities": [
+        "30,000 sq. ft. Clubhouse",
+        "Rooftop Infinity Pool",
+        "Jogging & Cycling Track",
+        "EV Charging Bays",
+        "24x7 Power Backup & Security",
+        "Children's Play Park"
+      ],
+      "startingPriceLakhs": 78,
+      "summary": "Calm green gated community near Tellapur lake, ideal for IT families working around Gachibowli and Financial District."
+    },
+    {
+      "id": "sunrise-heights",
+      "name": "Sunrise Heights",
+      "location": "Kondapur, West Hyderabad",
+      "landmark": "5 minutes from Botanical Garden & 12 minutes from HITEC City",
+      "status": "Nearing Completion",
+      "possession": "September 2026",
+      "reraId": "TS-RERA-FICT-2023-00202",
+      "towers": "2 Towers · 28 Floors · 320 Flats",
+      "accent": "#b45309",
+      "configurations": [
+        {
+          "type": "3 BHK",
+          "sizeSqFt": "1,950 – 2,150 sq. ft.",
+          "priceRange": "₹1.55 Crore – ₹1.75 Crore (all-inclusive estimate)"
+        },
+        {
+          "type": "4 BHK",
+          "sizeSqFt": "2,650 – 2,890 sq. ft.",
+          "priceRange": "₹2.10 Crore – ₹2.38 Crore (all-inclusive estimate)"
+        }
+      ],
+      "amenities": [
+        "Sky Lounge on 28th Floor",
+        "Temperature-Controlled Indoor Pool",
+        "Co-Working Business Center",
+        "Gym & Yoga Studio",
+        "Covered Guest Parking",
+        "Biometric Lobby Access"
+      ],
+      "startingPriceLakhs": 155,
+      "summary": "Premium luxury high-rise in prime Kondapur with spacious corner apartments and rapid connectivity to HITEC City."
+    },
+    {
+      "id": "sunrise-gardens",
+      "name": "Sunrise Gardens",
+      "location": "Kompally, North Hyderabad",
+      "landmark": "4 minutes from NH-44 & 15 minutes from Bowenpally",
+      "status": "Ready to Move (Phase 1) / Under Construction (Phase 2)",
+      "possession": "Phase 1: Immediate | Phase 2: June 2027",
+      "reraId": "TS-RERA-FICT-2024-00303",
+      "towers": "3 Towers · 12 Floors · 270 Flats",
+      "accent": "#15803d",
+      "configurations": [
+        {
+          "type": "2 BHK",
+          "sizeSqFt": "1,120 – 1,240 sq. ft.",
+          "priceRange": "₹62 Lakh – ₹69 Lakh (all-inclusive estimate)"
+        },
+        {
+          "type": "3 BHK",
+          "sizeSqFt": "1,480 – 1,620 sq. ft.",
+          "priceRange": "₹82 Lakh – ₹92 Lakh (all-inclusive estimate)"
+        }
+      ],
+      "amenities": [
+        "Central Landscaped Courtyard",
+        "Badminton & Half Basketball Courts",
+        "Multipurpose Banquet Hall",
+        "Senior Citizens' Gazebo",
+        "Rainwater Harvesting",
+        "Dedicated Kids' Crèche"
+      ],
+      "startingPriceLakhs": 62,
+      "summary": "Value-focused family community surrounded by greenery in Kompally with Phase 1 homes ready for immediate occupancy."
+    }
+  ],
+  "paymentPlans": [
+    "Standard Construction-Linked Plan (CLP): 10% booking, 10% on agreement, remaining 80% tied to slab/construction milestones.",
+    "Home Loan Tie-Ups: Pre-approved with SBI, HDFC Bank, ICICI Bank, and Axis Bank (up to 80% loan-to-value for eligible buyers).",
+    "Booking Token Amount: ₹1,00,000 (refundable within 7 days if loan eligibility is not met)."
+  ],
+  "faqs": [
+    {
+      "q": "What are the site-visit timings?",
+      "a": "Site visits are open Monday to Saturday from 10:00 AM to 6:00 PM IST. We are closed on Sundays. Advance booking is required so our sales advisor can prepare a guided tour."
+    },
+    {
+      "q": "Are all Sunrise Homes projects RERA registered?",
+      "a": "Yes, all three projects are RERA registered under Telangana RERA (fictional demo IDs listed per project)."
+    },
+    {
+      "q": "Is car parking included in the flat?",
+      "a": "2 BHK flats include 1 covered car parking slot. 3 BHK and 4 BHK flats include 2 covered car parking slots."
+    },
+    {
+      "q": "Do you offer festival discounts or price negotiations?",
+      "a": "Exact discounts, festive offers, or custom price negotiations are not listed in our front-desk sheet. Please ask to speak with a human sales advisor for current offers."
+    },
+    {
+      "q": "What languages does the front desk support?",
+      "a": "We assist buyers in English, Telugu (తెలుగు / Tenglish), and Hindi (हिंदी / Hinglish)."
+    },
+    {
+      "q": "What are the maintenance charges?",
+      "a": "Estimated monthly maintenance is ₹3.50 per sq. ft. for Sunrise Meadow and Sunrise Gardens, and ₹4.50 per sq. ft. for Sunrise Heights, payable after handover."
+    }
+  ],
+  "factsCount": 24
+}
