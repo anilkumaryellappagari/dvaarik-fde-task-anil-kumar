@@ -264,6 +264,9 @@ export function AdminView() {
     );
   }
 
+  const inboundLeads = (data?.leads ?? []).filter((l) => l.source !== "chat");
+  const chatLeads = (data?.leads ?? []).filter((l) => l.source === "chat");
+
   return (
     <div className="min-h-screen">
       <Navbar />
@@ -362,177 +365,304 @@ export function AdminView() {
           </div>
         </div>
 
-        {/* Inbound Ad Lead Simulator */}
-        <section className="rounded-2xl border border-slate-200/80 bg-white/95 p-5 shadow-sm">
-          <div className="mb-3 flex items-center gap-2">
-            <MessageCircle className="h-4 w-4 text-emerald-600" />
-            <h2 className="text-sm font-semibold text-slate-900">
-              Test Inbound Ad Lead (POST /leads/inbound)
-            </h2>
-          </div>
-          <form
-            onSubmit={submitInboundLead}
-            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5"
-          >
-            <input
-              type="text"
-              required
-              placeholder="Full name"
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-teal-500 focus:bg-white"
-            />
-            <input
-              type="text"
-              required
-              placeholder="Phone (+91...)"
-              value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-teal-500 focus:bg-white"
-            />
-            <select
-              value={form.project}
-              onChange={(e) => setForm({ ...form, project: e.target.value })}
-              className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-teal-500 focus:bg-white"
-            >
-              <option value="Sunrise Meadow">Sunrise Meadow</option>
-              <option value="Sunrise Heights">Sunrise Heights</option>
-              <option value="Sunrise Gardens">Sunrise Gardens</option>
-            </select>
-            <select
-              value={form.source}
-              onChange={(e) => setForm({ ...form, source: e.target.value })}
-              className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-teal-500 focus:bg-white"
-            >
-              <option value="meta_ad">meta_ad</option>
-              <option value="google_ad">google_ad</option>
-              <option value="magicbricks">magicbricks</option>
-              <option value="website">website</option>
-            </select>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 text-sm font-medium text-white shadow-sm transition hover:from-amber-600 hover:to-orange-600 disabled:opacity-50"
-            >
-              <Send className="h-4 w-4" />
-              {submitting ? "Saving..." : "Submit Ad Lead"}
-            </button>
-          </form>
-
-          {latestFollowUp && (
-            <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-950">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-800">
-                Generated WhatsApp Follow-Up (Stored — Not Sent)
-              </p>
-              <p className="mt-1 whitespace-pre-wrap leading-relaxed">{latestFollowUp}</p>
+        {/* TWO SEPARATE CONTAINERS: INBOUND (Incoming Ads) vs OUTBOUND (Outgoing CRM Webhooks) */}
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+          {/* CONTAINER 1: INBOUND LEADS */}
+          <section className="flex flex-col overflow-hidden rounded-3xl border border-emerald-200/90 bg-white/95 shadow-sm">
+            <div className="border-b border-emerald-100 bg-gradient-to-r from-emerald-50 to-teal-50/70 px-5 py-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
+                    <MessageCircle className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h2 className="text-sm font-semibold text-slate-900">
+                      1. Inbound Leads (Ad Forms → App)
+                    </h2>
+                    <p className="text-[11px] text-emerald-800/80">
+                      Leads coming <strong>IN</strong> from Instagram / Google ads · creates WhatsApp follow-up
+                    </p>
+                  </div>
+                </div>
+                <span className="rounded-full border border-emerald-200 bg-white px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-700">
+                  POST /leads/inbound
+                </span>
+              </div>
             </div>
-          )}
-        </section>
 
-        {/* Leads Table */}
-        <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 shadow-sm">
-          <div className="border-b border-slate-100 px-5 py-3.5">
-            <h2 className="text-sm font-semibold text-slate-900">
-              Leads ({data?.leads.length ?? 0})
-            </h2>
-          </div>
-          {!data || data.leads.length === 0 ? (
-            <p className="px-5 py-8 text-center text-sm text-slate-400">
-              No leads saved yet. Chat with the agent or submit an inbound ad lead above.
-            </p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[680px] text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
-                  <tr>
-                    <th className="px-5 py-3">Lead</th>
-                    <th className="px-4 py-3">Score</th>
-                    <th className="px-4 py-3">Source</th>
-                    <th className="px-4 py-3">Project / Location</th>
-                    <th className="px-4 py-3">Budget &amp; Timeline</th>
-                    <th className="px-5 py-3">WhatsApp Follow-Up / Notes</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {data.leads.map((lead) => (
-                    <tr key={lead.id} className="align-top hover:bg-slate-50/70">
-                      <td className="px-5 py-3.5">
-                        <div className="font-medium text-slate-900">{lead.name}</div>
-                        <div className="text-xs text-slate-500">{lead.phone}</div>
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <span
-                          className={`inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase ${getScoreBadgeClass(
-                            lead.score
-                          )}`}
-                        >
-                          {lead.score}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3.5 font-mono text-xs text-slate-600">
-                        {lead.source}
-                      </td>
-                      <td className="px-4 py-3.5 text-xs text-slate-600">
-                        {lead.project || lead.preferredLocation || "—"}
-                      </td>
-                      <td className="px-4 py-3.5 text-xs text-slate-600">
-                        <div>{lead.budget || "—"}</div>
-                        <div className="text-slate-400">{lead.buyingTimeline || ""}</div>
-                      </td>
-                      <td className="max-w-xs px-5 py-3.5 text-xs leading-relaxed text-slate-600">
-                        {lead.followUpMessage || lead.scoreReason}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="space-y-4 p-5">
+              <form
+                onSubmit={submitInboundLead}
+                className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+              >
+                <input
+                  type="text"
+                  required
+                  placeholder="Full name (e.g. Arjun)"
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-emerald-500 focus:bg-white"
+                />
+                <input
+                  type="text"
+                  required
+                  placeholder="Phone (+91...)"
+                  value={form.phone}
+                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                  className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-emerald-500 focus:bg-white"
+                />
+                <select
+                  value={form.project}
+                  onChange={(e) => setForm({ ...form, project: e.target.value })}
+                  className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-emerald-500 focus:bg-white"
+                >
+                  <option value="Sunrise Meadow">Sunrise Meadow</option>
+                  <option value="Sunrise Heights">Sunrise Heights</option>
+                  <option value="Sunrise Gardens">Sunrise Gardens</option>
+                </select>
+                <select
+                  value={form.source}
+                  onChange={(e) => setForm({ ...form, source: e.target.value })}
+                  className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-emerald-500 focus:bg-white"
+                >
+                  <option value="meta_ad">meta_ad</option>
+                  <option value="google_ad">google_ad</option>
+                  <option value="magicbricks">magicbricks</option>
+                  <option value="website">website</option>
+                </select>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 text-sm font-medium text-white shadow-sm transition hover:from-emerald-700 hover:to-teal-700 disabled:opacity-50 sm:col-span-2"
+                >
+                  <Send className="h-4 w-4" />
+                  {submitting ? "Saving..." : "Simulate Ad Lead"}
+                </button>
+              </form>
+
+              {latestFollowUp && (
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-950">
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-800">
+                    Generated WhatsApp Follow-Up (Stored — Not Sent)
+                  </p>
+                  <p className="mt-1 whitespace-pre-wrap leading-relaxed">
+                    {latestFollowUp}
+                  </p>
+                </div>
+              )}
+
+              <div>
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Saved Ad Leads ({inboundLeads.length})
+                </h3>
+                {inboundLeads.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-6 text-center text-xs text-slate-400">
+                    No inbound ad leads yet. Submit the form above to test!
+                  </p>
+                ) : (
+                  <ul className="max-h-80 space-y-2.5 overflow-y-auto pr-1">
+                    {inboundLeads.map((lead) => (
+                      <li
+                        key={lead.id}
+                        className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 text-xs"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <span className="font-semibold text-slate-900">
+                              {lead.name}
+                            </span>{" "}
+                            <span className="text-slate-500">· {lead.phone}</span>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${getScoreBadgeClass(
+                                lead.score
+                              )}`}
+                            >
+                              {lead.score}
+                            </span>
+                            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] text-emerald-700">
+                              {lead.source}
+                            </span>
+                          </div>
+                        </div>
+                        <p className="mt-1 font-medium text-teal-800">
+                          {lead.project || "Any Project"}
+                        </p>
+                        {lead.followUpMessage && (
+                          <p className="mt-1.5 rounded-lg border border-emerald-100 bg-white p-2 text-[11px] leading-relaxed text-slate-600">
+                            {lead.followUpMessage}
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             </div>
-          )}
-        </section>
+          </section>
 
-        {/* Booked Site Visits */}
-        <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 shadow-sm">
-          <div className="border-b border-slate-100 px-5 py-3.5">
-            <h2 className="text-sm font-semibold text-slate-900">
-              Booked Site Visits ({data?.visits.length ?? 0})
-            </h2>
-          </div>
-          {!data || data.visits.length === 0 ? (
-            <p className="px-5 py-8 text-center text-sm text-slate-400">
-              No site visits booked yet.
-            </p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[600px] text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
-                  <tr>
-                    <th className="px-5 py-3">Project</th>
-                    <th className="px-4 py-3">Date</th>
-                    <th className="px-4 py-3">Time (IST)</th>
-                    <th className="px-4 py-3">Visitor</th>
-                    <th className="px-5 py-3">Phone</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {data.visits.map((v) => (
-                    <tr key={v.id} className="hover:bg-slate-50/70">
-                      <td className="px-5 py-3.5 font-medium text-teal-800">
-                        {v.project}
-                      </td>
-                      <td className="px-4 py-3.5 font-mono text-xs">{v.date}</td>
-                      <td className="px-4 py-3.5 font-mono text-xs">{v.time}</td>
-                      <td className="px-4 py-3.5">{v.name}</td>
-                      <td className="px-5 py-3.5 text-xs text-slate-500">{v.phone}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          {/* CONTAINER 2: OUTBOUND CRM ALERTS */}
+          <section className="flex flex-col overflow-hidden rounded-3xl border border-amber-200/90 bg-white/95 shadow-sm">
+            <div className="border-b border-amber-100 bg-gradient-to-r from-amber-50 to-orange-50/70 px-5 py-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500 text-white shadow-sm">
+                    <Webhook className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h2 className="text-sm font-semibold text-slate-900">
+                      2. Outbound CRM Alerts (App → CRM)
+                    </h2>
+                    <p className="text-[11px] text-amber-900/80">
+                      Signed alerts going <strong>OUT</strong> on every booked visit &amp; hot lead · 3x retry
+                    </p>
+                  </div>
+                </div>
+                <span className="rounded-full border border-amber-200 bg-white px-2.5 py-0.5 font-mono text-[10px] font-semibold text-amber-700">
+                  HMAC-SHA256
+                </span>
+              </div>
             </div>
-          )}
-        </section>
 
-        {/* Handovers & Webhook Logs */}
+            <div className="space-y-4 p-5">
+              <div>
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Webhook Delivery Log ({data?.webhookLogs.length ?? 0})
+                </h3>
+                {!data || data.webhookLogs.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-6 text-center text-xs text-slate-400">
+                    No outbound webhooks fired yet. Book a visit or save a hot lead in chat.
+                  </p>
+                ) : (
+                  <ul className="max-h-56 space-y-2.5 overflow-y-auto pr-1">
+                    {data.webhookLogs.map((w) => (
+                      <li
+                        key={w.id}
+                        className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 text-xs"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono font-semibold text-slate-900">
+                            {w.event}
+                          </span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                              w.status === "sent"
+                                ? "bg-emerald-100 text-emerald-800"
+                                : w.status === "failed"
+                                ? "bg-rose-100 text-rose-800"
+                                : "bg-slate-100 text-slate-700"
+                            }`}
+                          >
+                            {w.status} ({w.attempts}x)
+                          </span>
+                        </div>
+                        <p className="mt-1 text-slate-600">{w.payloadSummary}</p>
+                        {w.signature && (
+                          <p className="mt-1 truncate font-mono text-[10px] text-slate-400">
+                            X-Signature: {w.signature}
+                          </p>
+                        )}
+                        {w.error && (
+                          <p className="mt-1 text-[11px] font-medium text-rose-600">
+                            {w.error}
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div>
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  AI Chat Leads Triggering CRM Alerts ({chatLeads.length})
+                </h3>
+                {chatLeads.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-6 text-center text-xs text-slate-400">
+                    No chat leads saved yet. Share budget &amp; timeline in chat to score a lead.
+                  </p>
+                ) : (
+                  <ul className="max-h-56 space-y-2.5 overflow-y-auto pr-1">
+                    {chatLeads.map((lead) => (
+                      <li
+                        key={lead.id}
+                        className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 text-xs"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <span className="font-semibold text-slate-900">
+                              {lead.name}
+                            </span>{" "}
+                            <span className="text-slate-500">· {lead.phone}</span>
+                          </div>
+                          <span
+                            className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${getScoreBadgeClass(
+                              lead.score
+                            )}`}
+                          >
+                            {lead.score}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-slate-600">
+                          {lead.project || lead.preferredLocation || "—"} ·{" "}
+                          {lead.budget || "No budget"} ·{" "}
+                          {lead.buyingTimeline || "No timeline"}
+                        </p>
+                        <p className="mt-1 text-[11px] text-slate-400">
+                          {lead.scoreReason}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          </section>
+        </div>
+
+        {/* Booked Site Visits & Human Handovers */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 shadow-sm">
+            <div className="border-b border-slate-100 px-5 py-3.5">
+              <h2 className="text-sm font-semibold text-slate-900">
+                Booked Site Visits ({data?.visits.length ?? 0})
+              </h2>
+            </div>
+            {!data || data.visits.length === 0 ? (
+              <p className="px-5 py-8 text-center text-sm text-slate-400">
+                No site visits booked yet.
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[460px] text-left text-sm">
+                  <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+                    <tr>
+                      <th className="px-5 py-3">Project</th>
+                      <th className="px-4 py-3">Date</th>
+                      <th className="px-4 py-3">Time (IST)</th>
+                      <th className="px-4 py-3">Visitor</th>
+                      <th className="px-5 py-3">Phone</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {data.visits.map((v) => (
+                      <tr key={v.id} className="hover:bg-slate-50/70">
+                        <td className="px-5 py-3.5 font-medium text-teal-800">
+                          {v.project}
+                        </td>
+                        <td className="px-4 py-3.5 font-mono text-xs">{v.date}</td>
+                        <td className="px-4 py-3.5 font-mono text-xs">{v.time}</td>
+                        <td className="px-4 py-3.5">{v.name}</td>
+                        <td className="px-5 py-3.5 text-xs text-slate-500">{v.phone}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
           <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 shadow-sm">
             <div className="border-b border-slate-100 px-5 py-3.5">
               <h2 className="text-sm font-semibold text-slate-900">
@@ -560,51 +690,6 @@ export function AdminView() {
                       Session: {h.sessionId}
                       {h.customerPhone ? ` · ${h.customerPhone}` : ""}
                     </p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 shadow-sm">
-            <div className="border-b border-slate-100 px-5 py-3.5">
-              <h2 className="text-sm font-semibold text-slate-900">
-                Webhook Delivery Log ({data?.webhookLogs.length ?? 0})
-              </h2>
-            </div>
-            {!data || data.webhookLogs.length === 0 ? (
-              <p className="px-5 py-6 text-center text-sm text-slate-400">
-                No webhooks fired yet. Book a visit or save a hot lead.
-              </p>
-            ) : (
-              <ul className="divide-y divide-slate-100">
-                {data.webhookLogs.map((w) => (
-                  <li key={w.id} className="px-5 py-3.5 text-xs">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono font-semibold text-slate-900">
-                        {w.event}
-                      </span>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
-                          w.status === "sent"
-                            ? "bg-emerald-100 text-emerald-800"
-                            : w.status === "failed"
-                            ? "bg-rose-100 text-rose-800"
-                            : "bg-slate-100 text-slate-700"
-                        }`}
-                      >
-                        {w.status} ({w.attempts}x)
-                      </span>
-                    </div>
-                    <p className="mt-1 text-slate-600">{w.payloadSummary}</p>
-                    {w.signature && (
-                      <p className="mt-1 truncate font-mono text-[10px] text-slate-400">
-                        X-Signature: {w.signature}
-                      </p>
-                    )}
-                    {w.error && (
-                      <p className="mt-1 text-[11px] text-rose-600">{w.error}</p>
-                    )}
                   </li>
                 ))}
               </ul>
