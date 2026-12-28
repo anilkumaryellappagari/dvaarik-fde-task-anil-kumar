@@ -9,8 +9,8 @@ A multilingual AI front desk for **Sunrise Homes** (a fictional Hyderabad real e
 ## Quick Setup (5 Commands or Fewer)
 
 ```bash
-git clone https://github.com/<your-username>/dvaarik-fde-task-<your-name>.git
-cd dvaarik-fde-task-<your-name>
+git clone https://github.com/anilkumaryellappagari/dvaarik-fde-task-anil-kumar.git
+cd dvaarik-fde-task-anil-kumar
 npm install
 cp .env.example .env.local   # Add ONE LLM key + CRM_WEBHOOK_URL + WEBHOOK_SECRET
 npm run dev
