@@ -30,6 +30,49 @@ export function verifyAdminCredentials(username: string, password: string): bool
   return userOk && passOk;
 }
 
+export interface AdminKeyEntry {
+  name: string;
+  key: string;
+}
+
+const DEFAULT_DEMO_KEYS = "owner:SUN-OWNER-2026,sales:SUN-SALES-2026";
+
+export function parseAdminAccessKeys(raw?: string): AdminKeyEntry[] {
+  const source = (raw ?? process.env.ADMIN_ACCESS_KEYS ?? DEFAULT_DEMO_KEYS).trim();
+  if (!source) return [];
+
+  return source
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+    .map((entry, idx) => {
+      const sep = entry.indexOf(":");
+      if (sep === -1) {
+        return { name: `admin-${idx + 1}`, key: entry };
+      }
+      const name = entry.slice(0, sep).trim() || `admin-${idx + 1}`;
+      const key = entry.slice(sep + 1).trim();
+      return { name, key };
+    })
+    .filter((item) => item.key.length > 0);
+}
+
+export function verifyAdminAccessKey(
+  inputKey: string,
+  keysOverride?: AdminKeyEntry[]
+): { valid: boolean; adminName?: string } {
+  const candidate = inputKey.trim();
+  if (!candidate) return { valid: false };
+
+  const entries = keysOverride ?? parseAdminAccessKeys();
+  for (const entry of entries) {
+    if (safeEqual(candidate, entry.key)) {
+      return { valid: true, adminName: entry.name };
+    }
+  }
+  return { valid: false };
+}
+
 export function createAdminSessionToken(
   username: string,
   options?: { secret?: string; nowMs?: number }

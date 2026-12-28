@@ -21,8 +21,8 @@ On Windows PowerShell, use `Copy-Item .env.example .env.local` instead of `cp`.
 Open:
 - **Chat Front Desk (with Voice):** `http://localhost:3000`
 - **Owner Admin Dashboard (Protected):** `http://localhost:3000/admin`
-  - **Option 1 (zero setup):** username `admin`, password `sunrise-demo-2026` *(change in production!)*
-  - **Option 2 (Google / Gmail Sign-In):** free Google Cloud OAuth 2.0 — set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `ADMIN_ALLOWED_EMAILS` in `.env.local` (redirect URI: `http://localhost:3000/api/admin/google/callback`).
+  - **Personal Admin Access Key (zero setup):** `SUN-OWNER-2026` (owner) or `SUN-SALES-2026` (sales) — customize/revoke anytime via `ADMIN_ACCESS_KEYS=name:key,name:key` in `.env.local`.
+  - **Optional Google Sign-In:** set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `ADMIN_ALLOWED_EMAILS` in `.env.local` to show a "Continue with Google" button automatically.
 
 Run automated tests (no LLM key required):
 ```bash

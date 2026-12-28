@@ -3,6 +3,8 @@ import {
   buildGoogleAuthUrl,
   createAdminSessionToken,
   isAllowedAdminEmail,
+  parseAdminAccessKeys,
+  verifyAdminAccessKey,
   verifyAdminCredentials,
   verifyAdminSessionToken,
 } from "@/backend/auth";
@@ -62,5 +64,20 @@ describe("Backend — Admin Authentication", () => {
     );
     expect(parsed.searchParams.get("state")).toBe("csrf_state_abc");
     expect(parsed.searchParams.get("scope")).toContain("email");
+  });
+
+  it("parses and verifies personal Admin Access Keys accurately", () => {
+    const keys = parseAdminAccessKeys("srinivas:SUN-OWNER-99,ravi:SUN-SALES-88");
+    expect(keys).toHaveLength(2);
+    expect(verifyAdminAccessKey("SUN-OWNER-99", keys)).toEqual({
+      valid: true,
+      adminName: "srinivas",
+    });
+    expect(verifyAdminAccessKey("SUN-SALES-88", keys)).toEqual({
+      valid: true,
+      adminName: "ravi",
+    });
+    expect(verifyAdminAccessKey("WRONG-KEY", keys).valid).toBe(false);
+    expect(verifyAdminAccessKey("", keys).valid).toBe(false);
   });
 });

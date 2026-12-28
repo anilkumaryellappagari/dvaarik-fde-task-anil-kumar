@@ -43,10 +43,9 @@ export function AdminView() {
   const [error, setError] = useState<string | null>(null);
   const [needsAuth, setNeedsAuth] = useState(false);
 
-  // Admin Sign-In form
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+  // Admin Sign-In form (Personal Admin Access Key)
+  const [accessKey, setAccessKey] = useState("");
+  const [showKey, setShowKey] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [googleEnabled, setGoogleEnabled] = useState(false);
@@ -103,14 +102,14 @@ export function AdminView() {
       const res = await fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ accessKey }),
       });
       const json = await res.json();
       if (!res.ok) {
-        setAuthError(json.error || "Invalid credentials");
+        setAuthError(json.error || "Invalid Admin Access Key");
         return;
       }
-      setPassword("");
+      setAccessKey("");
       setNeedsAuth(false);
       await loadData();
     } catch {
@@ -124,8 +123,7 @@ export function AdminView() {
     await fetch("/api/admin/logout", { method: "POST" });
     setData(null);
     setNeedsAuth(true);
-    setUsername("");
-    setPassword("");
+    setAccessKey("");
   }
 
   async function submitInboundLead(e: React.FormEvent) {
@@ -179,40 +177,25 @@ export function AdminView() {
 
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  Username
-                </label>
-                <input
-                  type="text"
-                  required
-                  autoComplete="username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="admin"
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none transition focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-500/10"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  Password
+                  Admin Access Key
                 </label>
                 <div className="relative">
                   <input
-                    type={showPassword ? "text" : "password"}
+                    type={showKey ? "text" : "password"}
                     required
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter admin password"
-                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-3.5 pr-10 text-sm text-slate-900 outline-none transition focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-500/10"
+                    autoComplete="off"
+                    value={accessKey}
+                    onChange={(e) => setAccessKey(e.target.value)}
+                    placeholder="Paste your Admin ID / key (e.g. SUN-OWNER-2026)"
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-3.5 pr-10 font-mono text-sm text-slate-900 outline-none transition placeholder:font-sans focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-500/10"
                   />
                   <button
                     type="button"
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    onClick={() => setShowPassword((s) => !s)}
+                    aria-label={showKey ? "Hide access key" : "Show access key"}
+                    onClick={() => setShowKey((s) => !s)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
                   >
-                    {showPassword ? (
+                    {showKey ? (
                       <EyeOff className="h-4 w-4" />
                     ) : (
                       <Eye className="h-4 w-4" />
@@ -227,56 +210,52 @@ export function AdminView() {
                 className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-slate-900 via-teal-800 to-sky-700 text-sm font-semibold text-white shadow-md shadow-teal-900/15 transition hover:from-slate-800 hover:to-sky-600 disabled:opacity-50"
               >
                 <ShieldCheck className="h-4 w-4" />
-                {authLoading ? "Signing in..." : "Sign In to Dashboard"}
+                {authLoading ? "Verifying key..." : "Unlock Admin Dashboard"}
               </button>
 
-              <div className="relative py-1">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-slate-200" />
-                </div>
-                <div className="relative flex justify-center text-[11px] uppercase tracking-wider text-slate-400">
-                  <span className="bg-white px-2.5">or</span>
-                </div>
-              </div>
+              {googleEnabled && (
+                <>
+                  <div className="relative py-1">
+                    <div className="absolute inset-0 flex items-center">
+                      <div className="w-full border-t border-slate-200" />
+                    </div>
+                    <div className="relative flex justify-center text-[11px] uppercase tracking-wider text-slate-400">
+                      <span className="bg-white px-2.5">or</span>
+                    </div>
+                  </div>
 
-              <a
-                href="/api/admin/google/start"
-                className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
-              >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    fill="#4285F4"
-                    d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.27 14.29A7.12 7.12 0 0 1 4.9 12c0-.8.14-1.57.37-2.29V6.62H1.29A11.99 11.99 0 0 0 0 12c0 1.94.46 3.77 1.29 5.38l3.98-3.09z"
-                  />
-                  <path
-                    fill="#EA4335"
-                    d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
-                  />
-                </svg>
-                <span>Continue with Google</span>
-              </a>
+                  <a
+                    href="/api/admin/google/start"
+                    className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
+                  >
+                    <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        fill="#4285F4"
+                        d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+                      />
+                      <path
+                        fill="#34A853"
+                        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
+                      />
+                      <path
+                        fill="#FBBC05"
+                        d="M5.27 14.29A7.12 7.12 0 0 1 4.9 12c0-.8.14-1.57.37-2.29V6.62H1.29A11.99 11.99 0 0 0 0 12c0 1.94.46 3.77 1.29 5.38l3.98-3.09z"
+                      />
+                      <path
+                        fill="#EA4335"
+                        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+                      />
+                    </svg>
+                    <span>Continue with Google</span>
+                  </a>
+                </>
+              )}
 
-              <p className="rounded-xl border border-slate-200/70 bg-slate-50 px-3 py-2 text-center text-[11px] text-slate-500">
-                {googleEnabled ? (
-                  <>Only Gmail addresses listed in <code className="font-mono">ADMIN_ALLOWED_EMAILS</code> can sign in.</>
-                ) : (
-                  <>
-                    Password login uses <code className="font-mono">ADMIN_USERNAME</code> /{" "}
-                    <code className="font-mono">ADMIN_PASSWORD</code>. To enable Google login, add{" "}
-                    <code className="font-mono">GOOGLE_CLIENT_ID</code>,{" "}
-                    <code className="font-mono">GOOGLE_CLIENT_SECRET</code> &amp;{" "}
-                    <code className="font-mono">ADMIN_ALLOWED_EMAILS</code> to{" "}
-                    <code className="font-mono">.env.local</code>.
-                  </>
-                )}
+              <p className="rounded-xl border border-slate-200/70 bg-slate-50 px-3 py-2.5 text-center text-[11px] leading-relaxed text-slate-500">
+                Each admin gets a unique key via{" "}
+                <code className="font-mono text-slate-700">ADMIN_ACCESS_KEYS</code> in{" "}
+                <code className="font-mono text-slate-700">.env.local</code> (format:{" "}
+                <code className="font-mono text-slate-700">name:key,name:key</code>).
               </p>
             </form>
           </div>
