@@ -20,12 +20,15 @@ import {
   stripMarkdownForSpeech,
   type AppLanguage,
 } from "@/frontend/lib/ui-helpers";
+import { SiteVisitPreviewCard } from "@/frontend/components/SiteVisitPreviewCard";
+import type { SiteVisit, ToolExecutionResult } from "@/shared/types";
 
 interface MessageItem {
   id: string;
   role: "user" | "assistant";
   content: string;
   toolsUsed?: string[];
+  bookedVisit?: SiteVisit;
   isError?: boolean;
 }
 
@@ -193,11 +196,17 @@ export function ChatWindow({
 
       if (data.handedOver) setHandedOver(true);
 
+      const results = (data.toolResults ?? []) as ToolExecutionResult[];
+      const visitResult = results.find(
+        (r) => r.toolName === "book_site_visit" && r.ok && r.data
+      );
+
       const botMsg: MessageItem = {
         id: `a_${Date.now()}`,
         role: "assistant",
         content: data.reply,
         toolsUsed: data.toolsUsed,
+        bookedVisit: visitResult?.data as SiteVisit | undefined,
       };
       setMessages((prev) => [...prev, botMsg]);
 
@@ -382,6 +391,8 @@ export function ChatWindow({
                     })}
                   </div>
                 )}
+
+                {msg.bookedVisit && <SiteVisitPreviewCard visit={msg.bookedVisit} />}
               </div>
 
               {isUser && (

@@ -18,6 +18,8 @@ export interface Project {
   reraId: string;
   towers: string;
   accent: string;
+  image?: string;
+  gallery?: Array<{ src: string; caption: string }>;
   configurations: ProjectConfig[];
   amenities: string[];
   startingPriceLakhs: number;

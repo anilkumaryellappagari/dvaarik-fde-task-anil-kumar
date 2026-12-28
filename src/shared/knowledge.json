@@ -21,6 +21,12 @@
       "reraId": "TS-RERA-FICT-2024-00101",
       "towers": "4 Towers · 18 Floors · 480 Flats",
       "accent": "#0f766e",
+      "image": "/images/sunrise-meadow.jpg",
+      "gallery": [
+        { "src": "/images/sunrise-meadow.jpg", "caption": "Exterior View · Tellapur" },
+        { "src": "/images/model-interior.jpg", "caption": "Model 3 BHK Living Room" },
+        { "src": "/images/clubhouse-pool.jpg", "caption": "Clubhouse & Infinity Pool" }
+      ],
       "configurations": [
         {
           "type": "2 BHK",
@@ -54,6 +60,12 @@
       "reraId": "TS-RERA-FICT-2023-00202",
       "towers": "2 Towers · 28 Floors · 320 Flats",
       "accent": "#b45309",
+      "image": "/images/sunrise-heights.jpg",
+      "gallery": [
+        { "src": "/images/sunrise-heights.jpg", "caption": "Twin Towers · Kondapur" },
+        { "src": "/images/model-interior.jpg", "caption": "Model Luxury Living Room" },
+        { "src": "/images/clubhouse-pool.jpg", "caption": "Sky Deck & Pool" }
+      ],
       "configurations": [
         {
           "type": "3 BHK",
@@ -87,6 +99,12 @@
       "reraId": "TS-RERA-FICT-2024-00303",
       "towers": "3 Towers · 12 Floors · 270 Flats",
       "accent": "#15803d",
+      "image": "/images/sunrise-gardens.jpg",
+      "gallery": [
+        { "src": "/images/sunrise-gardens.jpg", "caption": "Courtyard · Kompally" },
+        { "src": "/images/model-interior.jpg", "caption": "Model Family Flat" },
+        { "src": "/images/clubhouse-pool.jpg", "caption": "Clubhouse & Pool" }
+      ],
       "configurations": [
         {
           "type": "2 BHK",
