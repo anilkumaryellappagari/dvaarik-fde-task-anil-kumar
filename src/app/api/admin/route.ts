@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { isAdminRequestAuthenticated } from "@/backend/auth";
 import {
   getStorageMode,
   listHandovers,
@@ -10,7 +11,14 @@ import { resolveLLMProvider } from "@/backend/llm";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  if (!isAdminRequestAuthenticated(req)) {
+    return NextResponse.json(
+      { error: "Unauthorized — please sign in as admin." },
+      { status: 401 }
+    );
+  }
+
   try {
     const [leads, visits, handovers, webhookLogs] = await Promise.all([
       listLeads(),

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, Clock, LayoutDashboard, MessageSquareText } from "lucide-react";
+import { Building2, Clock, Lock, MessageSquareText } from "lucide-react";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -52,7 +52,7 @@ export function Navbar() {
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <LayoutDashboard className="h-3.5 w-3.5" />
+              <Lock className="h-3.5 w-3.5" />
               <span>Admin</span>
             </Link>
           </nav>

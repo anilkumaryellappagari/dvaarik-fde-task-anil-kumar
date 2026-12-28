@@ -3,11 +3,16 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   CalendarCheck,
+  Eye,
+  EyeOff,
   Flame,
+  Lock,
+  LogOut,
   MessageCircle,
   PhoneForwarded,
   RefreshCw,
   Send,
+  ShieldCheck,
   Users,
   Webhook,
 } from "lucide-react";
@@ -35,7 +40,16 @@ export function AdminView() {
   const [data, setData] = useState<AdminData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [needsAuth, setNeedsAuth] = useState(false);
 
+  // Admin Sign-In form
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  // Inbound ad lead simulator form
   const [form, setForm] = useState({
     name: "",
     phone: "",
@@ -50,8 +64,14 @@ export function AdminView() {
     setError(null);
     try {
       const res = await fetch("/api/admin", { cache: "no-store" });
+      if (res.status === 401) {
+        setNeedsAuth(true);
+        setData(null);
+        return;
+      }
       if (!res.ok) throw new Error("Failed to fetch admin dashboard");
       const json = (await res.json()) as AdminData;
+      setNeedsAuth(false);
       setData(json);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load data");
@@ -63,6 +83,39 @@ export function AdminView() {
   useEffect(() => {
     void loadData();
   }, [loadData]);
+
+  async function handleLogin(e: React.FormEvent) {
+    e.preventDefault();
+    setAuthError(null);
+    setAuthLoading(true);
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setAuthError(json.error || "Invalid credentials");
+        return;
+      }
+      setPassword("");
+      setNeedsAuth(false);
+      await loadData();
+    } catch {
+      setAuthError("Unable to sign in right now. Please try again.");
+    } finally {
+      setAuthLoading(false);
+    }
+  }
+
+  async function handleLogout() {
+    await fetch("/api/admin/logout", { method: "POST" });
+    setData(null);
+    setNeedsAuth(true);
+    setUsername("");
+    setPassword("");
+  }
 
   async function submitInboundLead(e: React.FormEvent) {
     e.preventDefault();
@@ -87,6 +140,97 @@ export function AdminView() {
     }
   }
 
+  if (needsAuth) {
+    return (
+      <div className="min-h-screen">
+        <Navbar />
+        <main className="mx-auto flex min-h-[calc(100dvh-5rem)] max-w-md items-center justify-center px-4 py-10">
+          <div className="w-full overflow-hidden rounded-3xl border border-slate-200/80 bg-white/95 shadow-[0_24px_60px_-24px_rgba(15,23,42,0.22)] backdrop-blur-xl">
+            <div className="relative overflow-hidden bg-gradient-to-br from-[#0b1220] via-[#12263a] to-[#0f4c5c] px-6 py-7 text-center text-white">
+              <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-teal-400/20 blur-2xl" />
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-400 to-sky-500 text-slate-950 shadow-lg shadow-teal-500/25">
+                <Lock className="h-6 w-6" />
+              </div>
+              <h1 className="text-xl font-semibold tracking-tight">
+                Admin Portal Sign In
+              </h1>
+              <p className="mt-1 text-xs text-slate-300">
+                Restricted to authorized Sunrise Homes staff
+              </p>
+            </div>
+
+            <form onSubmit={handleLogin} className="space-y-4 p-6">
+              {authError && (
+                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+                  {authError}
+                </div>
+              )}
+
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  Username
+                </label>
+                <input
+                  type="text"
+                  required
+                  autoComplete="username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="admin"
+                  className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none transition focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-500/10"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  Password
+                </label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    required
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter admin password"
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-3.5 pr-10 text-sm text-slate-900 outline-none transition focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-500/10"
+                  />
+                  <button
+                    type="button"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    onClick={() => setShowPassword((s) => !s)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={authLoading}
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-slate-900 via-teal-800 to-sky-700 text-sm font-semibold text-white shadow-md shadow-teal-900/15 transition hover:from-slate-800 hover:to-sky-600 disabled:opacity-50"
+              >
+                <ShieldCheck className="h-4 w-4" />
+                {authLoading ? "Signing in..." : "Sign In to Dashboard"}
+              </button>
+
+              <p className="rounded-xl border border-slate-200/70 bg-slate-50 px-3 py-2 text-center text-[11px] text-slate-500">
+                Credentials are configured via <code className="font-mono">ADMIN_USERNAME</code>{" "}
+                &amp; <code className="font-mono">ADMIN_PASSWORD</code> in{" "}
+                <code className="font-mono">.env.local</code>.
+              </p>
+            </form>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen">
       <Navbar />
@@ -97,17 +241,17 @@ export function AdminView() {
               Owner Admin Dashboard
             </h1>
             <p className="text-sm text-slate-500">
-              Leads, scores, inbound WhatsApp follow-ups, booked site visits & signed CRM webhooks.
+              Leads, scores, inbound WhatsApp follow-ups, booked site visits &amp; signed CRM webhooks.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {data && (
               <>
-                <span className="rounded-full border border-[#e7e2d9] bg-white px-3 py-1 text-xs font-medium text-[#4b5959]">
-                  DB: <strong className="text-[#0f3d3e]">{data.storageMode}</strong>
+                <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600">
+                  DB: <strong className="text-slate-900">{data.storageMode}</strong>
                 </span>
-                <span className="rounded-full border border-[#e7e2d9] bg-white px-3 py-1 text-xs font-medium text-[#4b5959]">
-                  LLM: <strong className="text-[#0f3d3e]">{data.llmProvider}</strong>
+                <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600">
+                  LLM: <strong className="text-slate-900">{data.llmProvider}</strong>
                 </span>
               </>
             )}
@@ -118,6 +262,14 @@ export function AdminView() {
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
               Refresh
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleLogout()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Sign Out
             </button>
           </div>
         </div>
@@ -130,53 +282,53 @@ export function AdminView() {
 
         {/* KPI Cards */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          <div className="rounded-2xl border border-[#e7e2d9] bg-white p-4">
-            <div className="flex items-center gap-2 text-xs font-medium text-[#5c6b6b]">
-              <Users className="h-4 w-4 text-[#0f3d3e]" /> Total Leads
+          <div className="rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-sm">
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+              <Users className="h-4 w-4 text-teal-600" /> Total Leads
             </div>
-            <div className="mt-2 text-2xl font-semibold text-[#172121]">
+            <div className="mt-2 text-2xl font-semibold text-slate-900">
               {data?.counts.leads ?? 0}
             </div>
           </div>
-          <div className="rounded-2xl border border-[#e7e2d9] bg-white p-4">
-            <div className="flex items-center gap-2 text-xs font-medium text-[#5c6b6b]">
-              <Flame className="h-4 w-4 text-rose-600" /> Hot Leads
+          <div className="rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-sm">
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+              <Flame className="h-4 w-4 text-rose-500" /> Hot Leads
             </div>
-            <div className="mt-2 text-2xl font-semibold text-rose-700">
+            <div className="mt-2 text-2xl font-semibold text-rose-600">
               {data?.counts.hotLeads ?? 0}
             </div>
           </div>
-          <div className="rounded-2xl border border-[#e7e2d9] bg-white p-4">
-            <div className="flex items-center gap-2 text-xs font-medium text-[#5c6b6b]">
-              <CalendarCheck className="h-4 w-4 text-emerald-700" /> Booked Visits
+          <div className="rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-sm">
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+              <CalendarCheck className="h-4 w-4 text-emerald-600" /> Booked Visits
             </div>
-            <div className="mt-2 text-2xl font-semibold text-emerald-800">
+            <div className="mt-2 text-2xl font-semibold text-emerald-700">
               {data?.counts.visits ?? 0}
             </div>
           </div>
-          <div className="rounded-2xl border border-[#e7e2d9] bg-white p-4">
-            <div className="flex items-center gap-2 text-xs font-medium text-[#5c6b6b]">
-              <PhoneForwarded className="h-4 w-4 text-amber-600" /> Handovers
+          <div className="rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-sm">
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+              <PhoneForwarded className="h-4 w-4 text-amber-500" /> Handovers
             </div>
-            <div className="mt-2 text-2xl font-semibold text-amber-700">
+            <div className="mt-2 text-2xl font-semibold text-amber-600">
               {data?.counts.handovers ?? 0}
             </div>
           </div>
-          <div className="col-span-2 rounded-2xl border border-[#e7e2d9] bg-white p-4 sm:col-span-1">
-            <div className="flex items-center gap-2 text-xs font-medium text-[#5c6b6b]">
-              <Webhook className="h-4 w-4 text-slate-600" /> Webhook Errors
+          <div className="col-span-2 rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-sm sm:col-span-1">
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+              <Webhook className="h-4 w-4 text-sky-600" /> Webhook Errors
             </div>
-            <div className="mt-2 text-2xl font-semibold text-[#172121]">
+            <div className="mt-2 text-2xl font-semibold text-slate-900">
               {data?.counts.webhookFailures ?? 0}
             </div>
           </div>
         </div>
 
         {/* Inbound Ad Lead Simulator */}
-        <section className="rounded-2xl border border-[#e7e2d9] bg-white p-5">
+        <section className="rounded-2xl border border-slate-200/80 bg-white/95 p-5 shadow-sm">
           <div className="mb-3 flex items-center gap-2">
-            <MessageCircle className="h-4 w-4 text-emerald-700" />
-            <h2 className="text-sm font-semibold text-[#172121]">
+            <MessageCircle className="h-4 w-4 text-emerald-600" />
+            <h2 className="text-sm font-semibold text-slate-900">
               Test Inbound Ad Lead (POST /leads/inbound)
             </h2>
           </div>
@@ -190,7 +342,7 @@ export function AdminView() {
               placeholder="Full name"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="h-10 rounded-xl border border-[#e7e2d9] bg-[#faf8f4] px-3 text-sm outline-none focus:border-[#0f3d3e] focus:bg-white"
+              className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-teal-500 focus:bg-white"
             />
             <input
               type="text"
@@ -198,12 +350,12 @@ export function AdminView() {
               placeholder="Phone (+91...)"
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              className="h-10 rounded-xl border border-[#e7e2d9] bg-[#faf8f4] px-3 text-sm outline-none focus:border-[#0f3d3e] focus:bg-white"
+              className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-teal-500 focus:bg-white"
             />
             <select
               value={form.project}
               onChange={(e) => setForm({ ...form, project: e.target.value })}
-              className="h-10 rounded-xl border border-[#e7e2d9] bg-[#faf8f4] px-3 text-sm outline-none focus:border-[#0f3d3e] focus:bg-white"
+              className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-teal-500 focus:bg-white"
             >
               <option value="Sunrise Meadow">Sunrise Meadow</option>
               <option value="Sunrise Heights">Sunrise Heights</option>
@@ -212,7 +364,7 @@ export function AdminView() {
             <select
               value={form.source}
               onChange={(e) => setForm({ ...form, source: e.target.value })}
-              className="h-10 rounded-xl border border-[#e7e2d9] bg-[#faf8f4] px-3 text-sm outline-none focus:border-[#0f3d3e] focus:bg-white"
+              className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-teal-500 focus:bg-white"
             >
               <option value="meta_ad">meta_ad</option>
               <option value="google_ad">google_ad</option>
@@ -222,7 +374,7 @@ export function AdminView() {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-amber-600 px-4 text-sm font-medium text-white transition hover:bg-amber-700 disabled:opacity-50"
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 text-sm font-medium text-white shadow-sm transition hover:from-amber-600 hover:to-orange-600 disabled:opacity-50"
             >
               <Send className="h-4 w-4" />
               {submitting ? "Saving..." : "Submit Ad Lead"}
@@ -240,35 +392,35 @@ export function AdminView() {
         </section>
 
         {/* Leads Table */}
-        <section className="overflow-hidden rounded-2xl border border-[#e7e2d9] bg-white">
-          <div className="border-b border-[#e7e2d9] px-5 py-3.5">
-            <h2 className="text-sm font-semibold text-[#172121]">
+        <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 shadow-sm">
+          <div className="border-b border-slate-100 px-5 py-3.5">
+            <h2 className="text-sm font-semibold text-slate-900">
               Leads ({data?.leads.length ?? 0})
             </h2>
           </div>
           {!data || data.leads.length === 0 ? (
-            <p className="px-5 py-8 text-center text-sm text-[#7a8989]">
+            <p className="px-5 py-8 text-center text-sm text-slate-400">
               No leads saved yet. Chat with the agent or submit an inbound ad lead above.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[680px] text-left text-sm">
-                <thead className="bg-[#faf8f4] text-xs uppercase tracking-wider text-[#5c6b6b]">
+                <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                   <tr>
                     <th className="px-5 py-3">Lead</th>
                     <th className="px-4 py-3">Score</th>
                     <th className="px-4 py-3">Source</th>
                     <th className="px-4 py-3">Project / Location</th>
-                    <th className="px-4 py-3">Budget & Timeline</th>
+                    <th className="px-4 py-3">Budget &amp; Timeline</th>
                     <th className="px-5 py-3">WhatsApp Follow-Up / Notes</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#f0ece4]">
+                <tbody className="divide-y divide-slate-100">
                   {data.leads.map((lead) => (
-                    <tr key={lead.id} className="align-top hover:bg-[#fcfbf9]">
+                    <tr key={lead.id} className="align-top hover:bg-slate-50/70">
                       <td className="px-5 py-3.5">
-                        <div className="font-medium text-[#172121]">{lead.name}</div>
-                        <div className="text-xs text-[#5c6b6b]">{lead.phone}</div>
+                        <div className="font-medium text-slate-900">{lead.name}</div>
+                        <div className="text-xs text-slate-500">{lead.phone}</div>
                       </td>
                       <td className="px-4 py-3.5">
                         <span
@@ -279,17 +431,17 @@ export function AdminView() {
                           {lead.score}
                         </span>
                       </td>
-                      <td className="px-4 py-3.5 font-mono text-xs text-[#374343]">
+                      <td className="px-4 py-3.5 font-mono text-xs text-slate-600">
                         {lead.source}
                       </td>
-                      <td className="px-4 py-3.5 text-xs text-[#374343]">
+                      <td className="px-4 py-3.5 text-xs text-slate-600">
                         {lead.project || lead.preferredLocation || "—"}
                       </td>
-                      <td className="px-4 py-3.5 text-xs text-[#374343]">
+                      <td className="px-4 py-3.5 text-xs text-slate-600">
                         <div>{lead.budget || "—"}</div>
-                        <div className="text-[#7a8989]">{lead.buyingTimeline || ""}</div>
+                        <div className="text-slate-400">{lead.buyingTimeline || ""}</div>
                       </td>
-                      <td className="max-w-xs px-5 py-3.5 text-xs leading-relaxed text-[#4b5959]">
+                      <td className="max-w-xs px-5 py-3.5 text-xs leading-relaxed text-slate-600">
                         {lead.followUpMessage || lead.scoreReason}
                       </td>
                     </tr>
@@ -301,20 +453,20 @@ export function AdminView() {
         </section>
 
         {/* Booked Site Visits */}
-        <section className="overflow-hidden rounded-2xl border border-[#e7e2d9] bg-white">
-          <div className="border-b border-[#e7e2d9] px-5 py-3.5">
-            <h2 className="text-sm font-semibold text-[#172121]">
+        <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 shadow-sm">
+          <div className="border-b border-slate-100 px-5 py-3.5">
+            <h2 className="text-sm font-semibold text-slate-900">
               Booked Site Visits ({data?.visits.length ?? 0})
             </h2>
           </div>
           {!data || data.visits.length === 0 ? (
-            <p className="px-5 py-8 text-center text-sm text-[#7a8989]">
+            <p className="px-5 py-8 text-center text-sm text-slate-400">
               No site visits booked yet.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[600px] text-left text-sm">
-                <thead className="bg-[#faf8f4] text-xs uppercase tracking-wider text-[#5c6b6b]">
+                <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                   <tr>
                     <th className="px-5 py-3">Project</th>
                     <th className="px-4 py-3">Date</th>
@@ -323,16 +475,16 @@ export function AdminView() {
                     <th className="px-5 py-3">Phone</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#f0ece4]">
+                <tbody className="divide-y divide-slate-100">
                   {data.visits.map((v) => (
-                    <tr key={v.id} className="hover:bg-[#fcfbf9]">
-                      <td className="px-5 py-3.5 font-medium text-[#0f3d3e]">
+                    <tr key={v.id} className="hover:bg-slate-50/70">
+                      <td className="px-5 py-3.5 font-medium text-teal-800">
                         {v.project}
                       </td>
                       <td className="px-4 py-3.5 font-mono text-xs">{v.date}</td>
                       <td className="px-4 py-3.5 font-mono text-xs">{v.time}</td>
                       <td className="px-4 py-3.5">{v.name}</td>
-                      <td className="px-5 py-3.5 text-xs text-[#5c6b6b]">{v.phone}</td>
+                      <td className="px-5 py-3.5 text-xs text-slate-500">{v.phone}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -343,18 +495,18 @@ export function AdminView() {
 
         {/* Handovers & Webhook Logs */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <section className="overflow-hidden rounded-2xl border border-[#e7e2d9] bg-white">
-            <div className="border-b border-[#e7e2d9] px-5 py-3.5">
-              <h2 className="text-sm font-semibold text-[#172121]">
+          <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 shadow-sm">
+            <div className="border-b border-slate-100 px-5 py-3.5">
+              <h2 className="text-sm font-semibold text-slate-900">
                 Human Handovers ({data?.handovers.length ?? 0})
               </h2>
             </div>
             {!data || data.handovers.length === 0 ? (
-              <p className="px-5 py-6 text-center text-sm text-[#7a8989]">
+              <p className="px-5 py-6 text-center text-sm text-slate-400">
                 No handovers triggered.
               </p>
             ) : (
-              <ul className="divide-y divide-[#f0ece4]">
+              <ul className="divide-y divide-slate-100">
                 {data.handovers.map((h) => (
                   <li key={h.id} className="px-5 py-3.5 text-sm">
                     <div className="flex items-center justify-between gap-2">
@@ -365,8 +517,8 @@ export function AdminView() {
                         {h.status}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-[#4b5959]">{h.reason}</p>
-                    <p className="mt-1 font-mono text-[11px] text-[#7a8989]">
+                    <p className="mt-1 text-xs text-slate-600">{h.reason}</p>
+                    <p className="mt-1 font-mono text-[11px] text-slate-400">
                       Session: {h.sessionId}
                       {h.customerPhone ? ` · ${h.customerPhone}` : ""}
                     </p>
@@ -376,22 +528,22 @@ export function AdminView() {
             )}
           </section>
 
-          <section className="overflow-hidden rounded-2xl border border-[#e7e2d9] bg-white">
-            <div className="border-b border-[#e7e2d9] px-5 py-3.5">
-              <h2 className="text-sm font-semibold text-[#172121]">
+          <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 shadow-sm">
+            <div className="border-b border-slate-100 px-5 py-3.5">
+              <h2 className="text-sm font-semibold text-slate-900">
                 Webhook Delivery Log ({data?.webhookLogs.length ?? 0})
               </h2>
             </div>
             {!data || data.webhookLogs.length === 0 ? (
-              <p className="px-5 py-6 text-center text-sm text-[#7a8989]">
+              <p className="px-5 py-6 text-center text-sm text-slate-400">
                 No webhooks fired yet. Book a visit or save a hot lead.
               </p>
             ) : (
-              <ul className="divide-y divide-[#f0ece4]">
+              <ul className="divide-y divide-slate-100">
                 {data.webhookLogs.map((w) => (
                   <li key={w.id} className="px-5 py-3.5 text-xs">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono font-semibold text-[#172121]">
+                      <span className="font-mono font-semibold text-slate-900">
                         {w.event}
                       </span>
                       <span
@@ -406,14 +558,14 @@ export function AdminView() {
                         {w.status} ({w.attempts}x)
                       </span>
                     </div>
-                    <p className="mt-1 text-[#4b5959]">{w.payloadSummary}</p>
+                    <p className="mt-1 text-slate-600">{w.payloadSummary}</p>
                     {w.signature && (
-                      <p className="mt-1 truncate font-mono text-[10px] text-[#7a8989]">
+                      <p className="mt-1 truncate font-mono text-[10px] text-slate-400">
                         X-Signature: {w.signature}
                       </p>
                     )}
                     {w.error && (
-                      <p className="mt-1 text-[11px] text-rose-700">{w.error}</p>
+                      <p className="mt-1 text-[11px] text-rose-600">{w.error}</p>
                     )}
                   </li>
                 ))}

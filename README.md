@@ -20,7 +20,8 @@ On Windows PowerShell, use `Copy-Item .env.example .env.local` instead of `cp`.
 
 Open:
 - **Chat Front Desk (with Voice):** `http://localhost:3000`
-- **Owner Admin Dashboard:** `http://localhost:3000/admin`
+- **Owner Admin Dashboard (Protected):** `http://localhost:3000/admin`
+  - Demo login (configured in `.env.local`): username `admin`, password `sunrise-demo-2026` *(change in production!)*
 
 Run automated tests (no LLM key required):
 ```bash
