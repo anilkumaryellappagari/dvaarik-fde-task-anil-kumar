@@ -205,7 +205,7 @@ function createOpenAICompatibleClient(cfg: {
 
 function createGeminiClient(): LLMClient {
   const apiKey = process.env.GEMINI_API_KEY ?? "";
-  const model = process.env.LLM_MODEL || "gemini-2.5-flash";
+  const model = process.env.LLM_MODEL || "gemini-3.5-flash-lite";
 
   return {
     async generate(messages, tools) {
