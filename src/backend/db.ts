@@ -11,7 +11,10 @@ import type {
   WebhookLog,
 } from "@/shared/types";
 
-const LOCAL_DATA_DIR = path.join(process.cwd(), "data");
+const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const LOCAL_DATA_DIR = IS_SERVERLESS
+  ? path.join("/tmp", "sunrise-data")
+  : path.join(process.cwd(), "data");
 const LOCAL_DB_FILE = path.join(LOCAL_DATA_DIR, "sunrise-store.json");
 
 function emptySnapshot(): DatabaseSnapshot {
@@ -482,7 +485,8 @@ export async function saveSession(session: SessionData): Promise<void> {
   await writeLocalSnapshot(db);
 }
 
-export function getStorageMode(): "postgres" | "memory" | "local-json" {
+export function getStorageMode(): "postgres" | "memory" | "local-json" | "serverless-tmp" {
   if (inMemoryStore) return "memory";
-  return process.env.DATABASE_URL ? "postgres" : "local-json";
+  if (process.env.DATABASE_URL) return "postgres";
+  return IS_SERVERLESS ? "serverless-tmp" : "local-json";
 }
